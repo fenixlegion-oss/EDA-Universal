@@ -1,7 +1,7 @@
 """
 🎨 TEMA VISUAL DEL DASHBOARD
 ============================
-Este es el ÚNICO archivo que necesitas editar para cambiar cómo se ve la app.
+Configuración visual y perfiles seleccionables desde la barra lateral.
 
 Reglas:
   1. Cambia solo lo que está a la DERECHA del signo "=".
@@ -37,24 +37,24 @@ TAMANO_TEXTO_GRAFICOS = 14  # tamaño de letra dentro de los gráficos
 # ---------------------------------------------------------------------------
 # ¿Tema oscuro? Pon True y cambia también los colores de abajo a tonos oscuros
 # (fondo y tarjetas oscuros, texto y títulos claros).
-MODO_OSCURO = True
+MODO_OSCURO = False
 
-COLOR_FONDO = "#0B1120"           # fondo de toda la página
-COLOR_TARJETAS = "#162231"        # fondo de métricas, gráficos y barra lateral
-COLOR_BORDES = "#2C4A50"          # líneas alrededor de las tarjetas
-COLOR_TEXTO = "#E2E8F0"           # texto normal de toda la app
-COLOR_TITULOS = "#F1F5F9"         # títulos de cada sección
-COLOR_TEXTO_SECUNDARIO = "#94B8B5"  # descripciones y textos pequeños
-COLOR_PRINCIPAL = "#10B981"       # botones, pestaña activa y detalles
+COLOR_FONDO = "#F0F7F5"           # fondo de toda la página
+COLOR_TARJETAS = "#FFFFFF"        # fondo de métricas, gráficos y barra lateral
+COLOR_BORDES = "#CDE5DF"          # líneas alrededor de las tarjetas
+COLOR_TEXTO = "#163B35"           # texto normal de toda la app
+COLOR_TITULOS = "#123D35"         # títulos de cada sección
+COLOR_TEXTO_SECUNDARIO = "#526B66"  # descripciones y textos pequeños
+COLOR_PRINCIPAL = "#047857"       # botones, pestaña activa y detalles
 
 # ---------------------------------------------------------------------------
 # 4. ENCABEZADO (el banner grande de arriba)
 # ---------------------------------------------------------------------------
 # Es un degradado de 3 colores: inicio → centro → final
-ENCABEZADO_COLOR_1 = "#064E3B"
-ENCABEZADO_COLOR_2 = "#047857"
-ENCABEZADO_COLOR_3 = "#0F766E"
-ENCABEZADO_COLOR_TEXTO = "#FFFFFF"
+ENCABEZADO_COLOR_1 = "#D1FAE5"
+ENCABEZADO_COLOR_2 = "#A7F3D0"
+ENCABEZADO_COLOR_3 = "#99F6E4"
+ENCABEZADO_COLOR_TEXTO = "#123D35"
 
 # ---------------------------------------------------------------------------
 # 5. FORMA
@@ -68,14 +68,14 @@ SOMBRAS = True  # True = tarjetas con sombra · False = diseño plano
 # Colores para las categorías, en orden (1.ª categoría, 2.ª, 3.ª…).
 # Deja al menos 8 colores y procura que se distingan bien entre sí.
 PALETA = [
-    "#10B981",  # Verde esmeralda
-    "#2DD4BF",  # Turquesa
-    "#F59E0B",  # Ámbar
-    "#A78BFA",  # Violeta
-    "#F472B6",  # Rosa
-    "#60A5FA",  # Azul
-    "#F87171",  # Coral
-    "#D4D4D8"   # Gris claro
+    "#059669",  # Verde esmeralda
+    "#0891B2",  # Turquesa
+    "#D97706",  # Ámbar
+    "#9333EA",  # Violeta
+    "#DB2777",  # Rosa
+    "#2563EB",  # Azul
+    "#DC2626",  # Coral
+    "#64748B"   # Gris pizarra
 ]
 
 # Escala para valores de menor a mayor (del más claro al más oscuro)
@@ -83,3 +83,46 @@ SECUENCIAL = ["#ECFDF5", "#A7F3D0", "#6EE7B7", "#34D399", "#10B981", "#047857", 
 
 # Escala para correlaciones: negativo → cero → positivo
 DIVERGENTE = ["#EF4444", "#FCA5A5", "#374151", "#5EEAD4", "#10B981"]
+
+
+# 7. PERFILES VISUALES
+from types import SimpleNamespace
+
+TEMA_PREDETERMINADO = "Claro"
+TEMAS = {
+    "Claro": {},
+    "Oscuro": {
+        "MODO_OSCURO": True,
+        "COLOR_FONDO": '#0B1120',
+        "COLOR_TARJETAS": '#162231',
+        "COLOR_BORDES": '#2C4A50',
+        "COLOR_TEXTO": '#E2E8F0',
+        "COLOR_TITULOS": '#F1F5F9',
+        "COLOR_TEXTO_SECUNDARIO": '#94B8B5',
+        "COLOR_PRINCIPAL": '#10B981',
+        "ENCABEZADO_COLOR_1": '#064E3B',
+        "ENCABEZADO_COLOR_2": '#047857',
+        "ENCABEZADO_COLOR_3": '#0F766E',
+        "ENCABEZADO_COLOR_TEXTO": '#FFFFFF',
+    },
+    "Cálido": {
+        "MODO_OSCURO": False,
+        "COLOR_FONDO": '#FFF7ED',
+        "COLOR_TARJETAS": '#FFFCF7',
+        "COLOR_BORDES": '#EAD5BF',
+        "COLOR_TEXTO": '#573C29',
+        "COLOR_TITULOS": '#492D1B',
+        "COLOR_TEXTO_SECUNDARIO": '#785B46',
+        "COLOR_PRINCIPAL": '#C2410C',
+        "ENCABEZADO_COLOR_1": '#FFEDD5',
+        "ENCABEZADO_COLOR_2": '#FED7AA',
+        "ENCABEZADO_COLOR_3": '#FDE68A',
+        "ENCABEZADO_COLOR_TEXTO": '#573C29',
+    },
+}
+
+def obtener_tema(nombre):
+    """Devuelve una configuración independiente, sin modificar el módulo global."""
+    base = {k: v for k, v in globals().items() if k.isupper() and k not in ("TEMAS", "TEMA_PREDETERMINADO")}
+    base.update(TEMAS.get(nombre, TEMAS[TEMA_PREDETERMINADO]))
+    return SimpleNamespace(**base)
