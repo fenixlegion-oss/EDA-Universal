@@ -16,7 +16,7 @@ import pandas as pd
 import plotly.express as px
 import streamlit as st
 
-import tema
+import tema as configuracion_tema
 from utils import carga, diagnostico, graficos, limpieza, reporte_pdf
 from utils.carga import (
     BOOLEANA, CATEGORICA, FECHA, IDENTIFICADOR, NUMERICA, TEXTO,
@@ -24,7 +24,13 @@ from utils.carga import (
 )
 from utils.graficos import AGREGACIONES, CONTEO, FRECUENCIAS, estilo
 
-# Colores base de Streamlit (botones, sliders, cajas de texto), tomados de tema.py
+# Tema independiente para cada sesión. Los datos y el historial no se modifican.
+if "tema_visual" not in st.session_state:
+    st.session_state.tema_visual = configuracion_tema.TEMA_PREDETERMINADO
+
+tema = configuracion_tema.obtener_tema(st.session_state.tema_visual)
+
+# Conserva el mecanismo de configuración de Streamlit de la app original.
 for _opcion, _valor in {
     "theme.base": "dark" if tema.MODO_OSCURO else "light",
     "theme.primaryColor": tema.COLOR_PRINCIPAL,
@@ -36,6 +42,7 @@ for _opcion, _valor in {
         st._config.set_option(_opcion, _valor)
     except Exception:
         pass
+
 st.set_page_config(page_title=tema.TITULO, page_icon=tema.ICONO, layout="wide")
 
 # ============================================================================
@@ -52,7 +59,20 @@ st.markdown(
     .stApp *:not([data-testid="stIconMaterial"]):not([class*="material"]):not(code):not(pre):not(pre *) {{
         font-family: "{tema.FUENTE}", sans-serif;
     }}
-    .stApp {{ background: {tema.COLOR_FONDO}; }}
+    .stApp {{ background: {tema.COLOR_FONDO}; color: {tema.COLOR_TEXTO}; }}
+    [data-testid="stHeader"] {{ background: {tema.COLOR_FONDO}; }}
+    .stApp h1, .stApp h2, .stApp h3, .stApp h4 {{ color: {tema.COLOR_TITULOS}; }}
+    .stApp [data-testid="stMarkdownContainer"], .stApp [data-testid="stWidgetLabel"],
+    .stApp [data-testid="stMetricValue"] {{ color: {tema.COLOR_TEXTO}; }}
+    .stApp [data-testid="stCaptionContainer"] {{ color: {tema.COLOR_TEXTO_SECUNDARIO}; }}
+    .stApp [data-baseweb="select"] > div, .stApp [data-baseweb="input"],
+    .stApp [data-baseweb="textarea"], .stApp [data-testid="stFileUploaderDropzone"] {{
+        background: {tema.COLOR_TARJETAS}; color: {tema.COLOR_TEXTO};
+    }}
+    .stApp input, .stApp textarea {{ color: {tema.COLOR_TEXTO}; }}
+    .stButton > button, .stDownloadButton > button {{
+        background: {tema.COLOR_TARJETAS}; color: {tema.COLOR_TEXTO}; border-color: {tema.COLOR_BORDES};
+    }}
     .main .block-container {{ max-width: 1450px; padding-top: 1.4rem; }}
     .encabezado {{
         border-radius: {tema.REDONDEO + 6}px; padding: 1.8rem 2.2rem; color: {tema.ENCABEZADO_COLOR_TEXTO};
@@ -75,7 +95,7 @@ st.markdown(
     .desc-seccion {{ color: {tema.COLOR_TEXTO_SECUNDARIO}; margin-bottom: .9rem; }}
     [data-testid="stSidebar"] {{ background: {tema.COLOR_TARJETAS}; border-right: 1px solid {tema.COLOR_BORDES}; }}
     .stButton > button[kind="primary"], .stDownloadButton > button {{
-        background: {tema.COLOR_PRINCIPAL}; border-color: {tema.COLOR_PRINCIPAL}; color: white;
+        background: {tema.COLOR_PRINCIPAL}; border-color: {tema.COLOR_PRINCIPAL}; color: {"#06281E" if tema.MODO_OSCURO else "#FFFFFF"};
     }}
     .stTabs [aria-selected="true"] {{ color: {tema.COLOR_PRINCIPAL}; }}
     .stTabs [data-baseweb="tab-highlight"] {{ background-color: {tema.COLOR_PRINCIPAL}; }}
@@ -100,8 +120,21 @@ def fmt(valor: float, decimales: int = 0) -> str:
     return texto.replace(",", "X").replace(".", ",").replace("X", ".")
 
 
-def grafico(fig, clave: str, alto: int = 420) -> None:
-    st.plotly_chart(estilo(fig, alto), width="stretch", key=clave, theme=None)
+def grafico(fig, clave: str, alto: int = 420):
+    fig = estilo(fig, alto)
+    fig.update_layout(
+        template="plotly_dark" if tema.MODO_OSCURO else "plotly_white",
+        paper_bgcolor=tema.COLOR_TARJETAS, plot_bgcolor=tema.COLOR_TARJETAS,
+        font=dict(family=tema.FUENTE, size=tema.TAMANO_TEXTO_GRAFICOS, color=tema.COLOR_TEXTO),
+        title_font_color=tema.COLOR_TITULOS, legend_font_color=tema.COLOR_TEXTO,
+        colorway=tema.PALETA,
+    )
+    fig.update_xaxes(gridcolor=tema.COLOR_BORDES, zerolinecolor=tema.COLOR_BORDES,
+                     tickfont_color=tema.COLOR_TEXTO, title_font_color=tema.COLOR_TEXTO)
+    fig.update_yaxes(gridcolor=tema.COLOR_BORDES, zerolinecolor=tema.COLOR_BORDES,
+                     tickfont_color=tema.COLOR_TEXTO, title_font_color=tema.COLOR_TEXTO)
+    st.plotly_chart(fig, width="stretch", key=clave, theme=None)
+    return fig
 
 
 def multiselect(contenedor, *args, **kwargs):
@@ -161,6 +194,14 @@ def reiniciar() -> None:
 # ============================================================================
 # Barra lateral: fuente de datos
 # ============================================================================
+with st.sidebar.popover("🎨 Cambiar tema", width="stretch"):
+    st.radio(
+        "Selecciona el estilo", list(configuracion_tema.TEMAS),
+        key="tema_visual",
+        format_func=lambda nombre: {"Claro": "☀️ Claro", "Oscuro": "🌙 Oscuro", "Cálido": "🍂 Cálido"}[nombre],
+    )
+    st.caption("El cambio se conserva durante esta sesión.")
+
 st.sidebar.markdown("## 📂 Fuente de datos")
 archivo = st.sidebar.file_uploader("Archivo CSV, TXT o Excel", type=["csv", "txt", "tsv", "xlsx", "xls"])
 
@@ -354,7 +395,7 @@ with tab_diag:
         if not con_nulos.empty:
             muestra = df.head(400) if len(df) > 400 else df
             matriz = muestra.isna().astype(int).T
-            fig = px.imshow(matriz, aspect="auto", color_continuous_scale=["#eef3fb", graficos.PALETA[-1]],
+            fig = px.imshow(matriz, aspect="auto", color_continuous_scale=[tema.COLOR_TARJETAS, "#DC2626"],
                             title=f"Mapa de nulos (rojo = vacío, primeras {len(muestra)} filas)",
                             labels=dict(x="fila", y="columna", color="nulo"))
             fig.update_layout(coloraxis_showscale=False)
@@ -949,7 +990,7 @@ with tab_constructor:
             try:
                 codigo = graficos.codigo_grafico(filtrado, tipo, x, y, color, agg, freq, top, horiz, nb, titulo_g)
                 fig = graficos.ejecutar_grafico(filtrado, codigo)
-                grafico(fig, "cg_fig", alto=540)
+                fig = grafico(fig, "cg_fig", alto=540)
                 with st.expander("🐍 Ver el código Python de este gráfico", expanded=False):
                     st.code("import plotly.express as px\n\n" + codigo + "\nfig.show()", language="python")
                 html = fig.to_html(include_plotlyjs="cdn").encode("utf-8")
