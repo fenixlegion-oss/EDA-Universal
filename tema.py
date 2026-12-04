@@ -30,7 +30,7 @@ PIE_DE_PAGINA = "Mi análisis de ventas · Streamlit + pandas + Plotly"
 # Nombre de una fuente de Google Fonts (https://fonts.google.com), por ejemplo:
 # "Inter", "Poppins", "Roboto", "Montserrat", "Nunito", "Lato"
 FUENTE = "Poppins"
-TAMANO_TEXTO_GRAFICOS = 13  # tamaño de letra dentro de los gráficos
+TAMANO_TEXTO_GRAFICOS = 14  # tamaño de letra dentro de los gráficos
 
 # ---------------------------------------------------------------------------
 # 3. COLORES GENERALES
@@ -39,12 +39,12 @@ TAMANO_TEXTO_GRAFICOS = 13  # tamaño de letra dentro de los gráficos
 # (fondo y tarjetas oscuros, texto y títulos claros).
 MODO_OSCURO = True
 
-COLOR_FONDO = "#101A1B"           # fondo de toda la página
-COLOR_TARJETAS = "#1A2929"        # fondo de métricas, gráficos y barra lateral
-COLOR_BORDES = "#294441"          # líneas alrededor de las tarjetas
-COLOR_TEXTO = "#E2F3EF"           # texto normal de toda la app
-COLOR_TITULOS = "#F0FFFA"         # títulos de cada sección
-COLOR_TEXTO_SECUNDARIO = "#91B8AE"  # descripciones y textos pequeños
+COLOR_FONDO = "#0B1120"           # fondo de toda la página
+COLOR_TARJETAS = "#162231"        # fondo de métricas, gráficos y barra lateral
+COLOR_BORDES = "#2C4A50"          # líneas alrededor de las tarjetas
+COLOR_TEXTO = "#E2E8F0"           # texto normal de toda la app
+COLOR_TITULOS = "#F1F5F9"         # títulos de cada sección
+COLOR_TEXTO_SECUNDARIO = "#94B8B5"  # descripciones y textos pequeños
 COLOR_PRINCIPAL = "#10B981"       # botones, pestaña activa y detalles
 
 # ---------------------------------------------------------------------------
@@ -52,14 +52,14 @@ COLOR_PRINCIPAL = "#10B981"       # botones, pestaña activa y detalles
 # ---------------------------------------------------------------------------
 # Es un degradado de 3 colores: inicio → centro → final
 ENCABEZADO_COLOR_1 = "#064E3B"
-ENCABEZADO_COLOR_2 = "#047F72"
-ENCABEZADO_COLOR_3 = "#0D9488"
+ENCABEZADO_COLOR_2 = "#047857"
+ENCABEZADO_COLOR_3 = "#0F766E"
 ENCABEZADO_COLOR_TEXTO = "#FFFFFF"
 
 # ---------------------------------------------------------------------------
 # 5. FORMA
 # ---------------------------------------------------------------------------
-REDONDEO = 18  # qué tan redondeadas son las esquinas (0 = cuadradas, 30 = muy redondas)
+REDONDEO = 16  # qué tan redondeadas son las esquinas (0 = cuadradas, 30 = muy redondas)
 SOMBRAS = True  # True = tarjetas con sombra · False = diseño plano
 
 # ---------------------------------------------------------------------------
@@ -69,17 +69,17 @@ SOMBRAS = True  # True = tarjetas con sombra · False = diseño plano
 # Deja al menos 8 colores y procura que se distingan bien entre sí.
 PALETA = [
     "#10B981",  # Verde esmeralda
-    "#22D3EE",  # Turquesa
+    "#2DD4BF",  # Turquesa
     "#F59E0B",  # Ámbar
     "#A78BFA",  # Violeta
     "#F472B6",  # Rosa
     "#60A5FA",  # Azul
-    "#FB7185",  # Coral
+    "#F87171",  # Coral
     "#D4D4D8"   # Gris claro
 ]
 
 # Escala para valores de menor a mayor (del más claro al más oscuro)
-SECUENCIAL = ["#D1FAE5", "#A7F3D0", "#6EE7B7", "#34D399", "#10B981", "#047857", "#064E3B"]
+SECUENCIAL = ["#ECFDF5", "#A7F3D0", "#6EE7B7", "#34D399", "#10B981", "#047857", "#064E3B"]
 
 # Escala para correlaciones: negativo → cero → positivo
-DIVERGENTE = ["#F87171", "#FCA5A5", "#374151", "#5EEAD4", "#0F766E"]
+DIVERGENTE = ["#EF4444", "#FCA5A5", "#374151", "#5EEAD4", "#10B981"]
